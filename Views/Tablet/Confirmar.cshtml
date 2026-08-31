@@ -1,0 +1,327 @@
+﻿@model Control_Almuerzos.ViewModels.TabletConfirmacionViewModel
+@{
+    ViewData["Title"] = "Confirmar Almuerzo";
+    Layout = "~/Views/Shared/_LayoutPublico.cshtml";
+}
+
+<style>
+    body {
+        background: #eef1f5;
+    }
+
+    .card-confirmacion {
+        border-radius: 24px;
+        overflow: hidden;
+        background: #ffffff;
+    }
+
+    .foto-empleado {
+        width: 220px;
+        height: 220px;
+        object-fit: cover;
+        border-radius: 22px;
+        box-shadow: 0 10px 22px rgba(0,0,0,0.12);
+    }
+
+    .foto-placeholder {
+        width: 220px;
+        height: 220px;
+        border-radius: 22px;
+        background: #747d84;
+        color: #ffffff;
+        box-shadow: 0 10px 22px rgba(0,0,0,0.12);
+    }
+
+    .titulo-empleado {
+        color: #111827;
+        font-size: 2rem;
+        font-weight: 900;
+    }
+
+    .datos-empleado p {
+        color: #111827;
+    }
+
+    .opcion-almuerzo {
+        display: block;
+        position: relative;
+        border: 3px solid #d1d5db;
+        border-radius: 22px;
+        padding: 22px 18px;
+        min-height: 235px;
+        background: #ffffff;
+        cursor: pointer;
+        text-align: center;
+        transition: all 0.2s ease-in-out;
+        box-shadow: 0 8px 18px rgba(0,0,0,0.08);
+        user-select: none;
+    }
+
+        .opcion-almuerzo:hover {
+            transform: translateY(-3px);
+            border-color: #ffc400;
+            box-shadow: 0 14px 26px rgba(0,0,0,0.12);
+        }
+
+    .imagen-opcion {
+        width: 95px;
+        height: 95px;
+        object-fit: contain;
+        margin: 0 auto 12px auto;
+        display: block;
+    }
+
+    .icono-check {
+        width: 42px;
+        height: 42px;
+        border-radius: 50%;
+        border: 3px solid #d1d5db;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 12px auto 0 auto;
+        color: transparent;
+        background: #f9fafb;
+        font-size: 1.1rem;
+        transition: all 0.2s ease-in-out;
+    }
+
+    .titulo-opcion {
+        font-size: 1.55rem;
+        font-weight: 900;
+        color: #111827;
+        line-height: 1.15;
+        margin-top: 6px;
+    }
+
+    .texto-opcion {
+        font-size: 0.98rem;
+        font-weight: 600;
+        color: #6b7280;
+        margin-top: 8px;
+    }
+
+    .btn-check:checked + .opcion-almuerzo {
+        border-color: #ffc400;
+        background: #fff7d6;
+        box-shadow: 0 14px 28px rgba(255, 196, 0, 0.28);
+    }
+
+        .btn-check:checked + .opcion-almuerzo .icono-check {
+            background: #ffc400;
+            border-color: #ffc400;
+            color: #000000;
+        }
+
+        .btn-check:checked + .opcion-almuerzo .titulo-opcion {
+            color: #000000;
+        }
+
+    .btn-grafitext {
+        background: #ffc400;
+        border-color: #ffc400;
+        color: #000000;
+        border-radius: 10px;
+    }
+
+        .btn-grafitext:hover {
+            background: #e6b000;
+            border-color: #e6b000;
+            color: #000000;
+        }
+
+    .btn-cancelar {
+        border-radius: 10px;
+    }
+
+    @@media (max-width: 768px) {
+        .card-body {
+            padding: 2rem !important;
+        }
+
+        .foto-empleado,
+        .foto-placeholder {
+            width: 190px;
+            height: 190px;
+        }
+
+        .titulo-empleado {
+            font-size: 1.55rem;
+            text-align: center;
+        }
+
+        .datos-empleado {
+            text-align: center;
+        }
+
+        .titulo-opcion {
+            font-size: 1.25rem;
+        }
+
+        .texto-opcion {
+            font-size: 0.92rem;
+        }
+
+        .imagen-opcion {
+            width: 78px;
+            height: 78px;
+        }
+
+        .opcion-almuerzo {
+            min-height: 215px;
+            padding: 20px 14px;
+        }
+
+        .btn {
+            width: 100%;
+        }
+    }
+</style>
+
+@if (Model.Empleado == null)
+{
+    <div class="alert alert-danger">No se encontró el empleado.</div>
+}
+else
+{
+    <div class="row justify-content-center">
+        <div class="col-lg-10 col-xl-9">
+            <div class="card shadow-lg border-0 card-confirmacion">
+                <div class="card-body p-5">
+                    <div class="row align-items-center">
+
+                        <div class="col-md-4 text-center mb-4 mb-md-0">
+                            @if (!string.IsNullOrWhiteSpace(Model.Empleado.FotoRuta))
+                            {
+                                <img src="@Model.Empleado.FotoRuta" alt="Foto" class="foto-empleado" />
+                            }
+                            else
+                            {
+                                <div class="foto-placeholder d-flex justify-content-center align-items-center mx-auto">
+                                    <i class="fa-solid fa-user fa-4x"></i>
+                                </div>
+                            }
+                        </div>
+
+                        <div class="col-md-8">
+                            <h2 class="titulo-empleado mb-3 text-uppercase">
+                                @Model.Empleado.NombreCompleto
+                            </h2>
+
+                            <div class="datos-empleado">
+                                <p class="fs-5 mb-2">
+                                    <strong>Código:</strong> @Model.Empleado.Codigo
+                                </p>
+
+                                <p class="fs-5 mb-2">
+                                    <strong>Área:</strong> @Model.Empleado.Area?.Nombre
+                                </p>
+
+                                <p class="fs-5 mb-4">
+                                    <strong>Cargo:</strong> @Model.Empleado.Cargo
+                                </p>
+                            </div>
+
+                            @if (!string.IsNullOrWhiteSpace(Model.Mensaje))
+                            {
+                                <div class="alert alert-warning fs-5">
+                                    @Model.Mensaje
+                                </div>
+                            }
+
+                            <form asp-action="Confirmar" method="post">
+                                @Html.AntiForgeryToken()
+
+                                <input type="hidden" name="empleadoId" value="@Model.Empleado.Id" />
+
+                                <div class="mb-4">
+                                    <label class="form-label fw-bold fs-4 mb-3">
+                                        Seleccione el tipo de almuerzo
+                                    </label>
+
+                                    <div class="row g-3">
+
+                                        <div class="col-md-6">
+                                            <input type="radio"
+                                                   class="btn-check"
+                                                   asp-for="TipoAlmuerzo"
+                                                   id="almuerzoCompleto"
+                                                   value="Almuerzo completo"
+                                                   autocomplete="off"
+                                                   required />
+
+                                            <label class="opcion-almuerzo w-100" for="almuerzoCompleto">
+                                                <img src="~/images/almuerzo-completo.png"
+                                                     alt="Almuerzo completo"
+                                                     class="imagen-opcion" />
+
+                                                <div class="titulo-opcion">
+                                                    Almuerzo completo
+                                                </div>
+
+                                                <div class="texto-opcion">
+                                                    Registro de almuerzo completo
+                                                </div>
+
+                                                <div class="icono-check">
+                                                    <i class="fa-solid fa-check"></i>
+                                                </div>
+                                            </label>
+                                        </div>
+
+                                        <div class="col-md-6">
+                                            <input type="radio"
+                                                   class="btn-check"
+                                                   asp-for="TipoAlmuerzo"
+                                                   id="soloSegundo"
+                                                   value="Solo segundo"
+                                                   autocomplete="off"
+                                                   required />
+
+                                            <label class="opcion-almuerzo w-100" for="soloSegundo">
+                                                <img src="~/images/solo-segundo.png"
+                                                     alt="Solo segundo"
+                                                     class="imagen-opcion" />
+
+                                                <div class="titulo-opcion">
+                                                    Solo segundo
+                                                </div>
+
+                                                <div class="texto-opcion">
+                                                    Registro únicamente del segundo
+                                                </div>
+
+                                                <div class="icono-check">
+                                                    <i class="fa-solid fa-check"></i>
+                                                </div>
+                                            </label>
+                                        </div>
+
+                                    </div>
+
+                                    <span asp-validation-for="TipoAlmuerzo" class="text-danger d-block mt-2"></span>
+                                </div>
+
+                                <div class="d-flex gap-3 flex-wrap">
+                                    <button type="submit" class="btn btn-grafitext btn-lg fw-bold px-4">
+                                        Confirmar registro
+                                    </button>
+
+                                    <a asp-action="Index" class="btn btn-outline-secondary btn-lg px-4 btn-cancelar">
+                                        Cancelar
+                                    </a>
+                                </div>
+
+                            </form>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

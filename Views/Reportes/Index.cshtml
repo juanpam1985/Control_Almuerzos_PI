@@ -1,0 +1,226 @@
+@model Control_Almuerzos.ViewModels.ReporteViewModel
+
+@{
+    ViewData["Title"] = "Reportes";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    var filas = Model.Filas ?? new List<Control_Almuerzos.ViewModels.ReporteEmpleadoFilaViewModel>();
+    var resumen = Model.ResumenMensual ?? new List<Control_Almuerzos.ViewModels.ReporteResumenMesViewModel>();
+
+    var totalNormal = filas.Sum(x => x.NormalTotal);
+    var totalNormalCompleto = filas.Sum(x => x.NormalCompleto);
+    var totalNormalSegundo = filas.Sum(x => x.NormalSoloSegundo);
+    var totalFinSemana = filas.Sum(x => x.FinSemanaTotal);
+    var totalFinSemanaCompleto = filas.Sum(x => x.FinSemanaCompleto);
+    var totalFinSemanaSegundo = filas.Sum(x => x.FinSemanaSoloSegundo);
+    var totalFeriado = filas.Sum(x => x.FeriadoTotal);
+    var totalFeriadoCompleto = filas.Sum(x => x.FeriadoCompleto);
+    var totalFeriadoSegundo = filas.Sum(x => x.FeriadoSoloSegundo);
+}
+
+<style>
+    .page-header-reportes {
+        background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+        border-radius: 22px;
+        padding: 24px 26px;
+        box-shadow: 0 10px 28px rgba(0,0,0,.06);
+        border: 1px solid #eef2f7;
+        margin-bottom: 22px;
+        position: relative;
+        overflow: hidden;
+    }
+    .page-header-reportes::before { content:""; position:absolute; top:0; left:0; width:100%; height:5px; background:linear-gradient(90deg,#111827,#f4b400,#111827); }
+    .page-title-custom { font-size:1.9rem; font-weight:900; color:#111827; margin-bottom:4px; }
+    .page-subtitle-custom { color:#6b7280; margin:0; }
+    .summary-chip { display:inline-flex; align-items:center; gap:9px; padding:11px 16px; border-radius:14px; background:#f8fafc; border:1px solid #e5e7eb; font-weight:800; }
+    .filter-card,.table-card,.kpi-card,.summary-month-card { border:none; border-radius:20px; background:#fff; box-shadow:0 10px 28px rgba(0,0,0,.06); overflow:hidden; }
+    .filter-card .card-body,.table-card .card-body,.kpi-card .card-body,.summary-month-card .card-body { padding:20px; }
+    .section-title-mini { font-size:1.05rem; font-weight:900; color:#111827; margin-bottom:14px; display:flex; align-items:center; gap:9px; }
+    .section-title-mini i { color:#f4b400; }
+    .form-label { font-weight:700; color:#374151; }
+    .form-control,.form-select { border-radius:12px; border:1px solid #dbe2ea; min-height:44px; }
+    .form-control:focus,.form-select:focus { border-color:#f4b400; box-shadow:0 0 0 .2rem rgba(244,180,0,.14); }
+    .btn-consultar-custom,.btn-excel-custom,.btn-limpiar-custom { border-radius:12px; font-weight:800; padding:10px 17px; }
+    .btn-consultar-custom { background:#111827; color:#fff; border:none; }
+    .btn-excel-custom { background:#166534; color:#fff; border:none; }
+    .btn-consultar-custom:hover { background:#000; color:#fff; }
+    .btn-excel-custom:hover { background:#14532d; color:#fff; }
+    .kpi-card::before { content:""; display:block; height:4px; background:linear-gradient(90deg,#111827,#f4b400); }
+    .kpi-label { color:#6b7280; font-weight:800; font-size:.92rem; margin-bottom:8px; }
+    .kpi-value { font-size:2rem; font-weight:900; color:#111827; line-height:1; }
+    .kpi-foot { color:#9ca3af; font-size:.86rem; font-weight:600; margin-top:6px; }
+    .report-table-wrapper { overflow:auto; border:1px solid #e5e7eb; border-radius:16px; }
+    .grouped-report { min-width:1250px; margin-bottom:0; }
+    .grouped-report th,.grouped-report td { text-align:center; vertical-align:middle; border-color:#dfe4ea; white-space:nowrap; }
+    .grouped-report thead tr:first-child th { background:#111827; color:#fff; font-weight:900; padding:12px 8px; position:sticky; top:0; z-index:4; }
+    .grouped-report thead tr:nth-child(2) th { background:#f4b400; color:#111827; font-weight:900; padding:10px 8px; position:sticky; top:45px; z-index:4; }
+    .grouped-report tbody td { padding:10px 8px; }
+    .grouped-report tbody tr:hover td { filter:brightness(.985); }
+    .identity { text-align:left!important; background:#fff!important; font-weight:800; color:#111827; }
+    .group-normal { background:#eff6ff; }
+    .group-weekend { background:#fff7ed; }
+    .group-holiday { background:#fef2f2; }
+    .group-general { background:#f3f4f6; font-weight:900; }
+    .metric-total { font-weight:900; }
+    .tfoot-total td { font-weight:900; border-top:3px solid #111827!important; padding-top:13px!important; padding-bottom:13px!important; }
+    .tfoot-total .total-label { background:#111827!important; color:#fff!important; letter-spacing:.03em; }
+    .tfoot-total .total-normal { background:#dbeafe!important; color:#1e3a8a!important; }
+    .tfoot-total .total-weekend { background:#ffedd5!important; color:#9a3412!important; }
+    .tfoot-total .total-holiday { background:#fee2e2!important; color:#991b1b!important; }
+    .tfoot-total .total-general { background:#f4b400!important; color:#111827!important; }
+    .legend-note { color:#6b7280; font-size:.92rem; margin-bottom:15px; }
+    .empty-state { text-align:center; padding:32px; color:#6b7280; }
+    .empty-state i { font-size:2rem; color:#d1d5db; display:block; margin-bottom:10px; }
+    @@media (max-width:768px) { .page-title-custom{font-size:1.45rem;} .page-header-reportes{padding:20px;} }
+</style>
+
+<div class="page-header-reportes">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+        <div>
+            <h2 class="page-title-custom">Reportes de Almuerzos</h2>
+            <p class="page-subtitle-custom">Totales por empleado separados en días normales, fines de semana y feriados.</p>
+        </div>
+        <div class="summary-chip"><i class="fa-solid fa-chart-column"></i> Registros consultados: @Model.TotalGeneral</div>
+    </div>
+</div>
+
+<div class="card filter-card mb-4">
+    <div class="card-body">
+        <div class="section-title-mini"><i class="fa-solid fa-filter"></i> Filtros de reporte</div>
+        <form method="get" asp-action="Index" class="row g-3">
+            <div class="col-md-2"><label class="form-label">Desde</label><input type="date" name="fechaDesde" value="@(Model.FechaDesde?.ToString("yyyy-MM-dd"))" class="form-control" /></div>
+            <div class="col-md-2"><label class="form-label">Hasta</label><input type="date" name="fechaHasta" value="@(Model.FechaHasta?.ToString("yyyy-MM-dd"))" class="form-control" /></div>
+            <div class="col-md-2"><label class="form-label">Área</label><select name="areaId" class="form-select" asp-items="ViewBag.Areas"><option value="">Todas</option></select></div>
+            <div class="col-md-2">
+                <label class="form-label">Tipo</label>
+                <select name="tipoAlmuerzo" class="form-select">
+                    <option value="">Todos</option>
+                    @if (Model.TipoAlmuerzo == "Almuerzo completo")
+                    {
+                        <option value="Almuerzo completo" selected>Almuerzo completo</option>
+                    }
+                    else
+                    {
+                        <option value="Almuerzo completo">Almuerzo completo</option>
+                    }
+                    @if (Model.TipoAlmuerzo == "Solo segundo")
+                    {
+                        <option value="Solo segundo" selected>Solo segundo</option>
+                    }
+                    else
+                    {
+                        <option value="Solo segundo">Solo segundo</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-4"><label class="form-label">Empleado</label><input type="text" name="empleado" value="@Model.Empleado" class="form-control" placeholder="Código, cédula, apellido o nombre" /></div>
+            <div class="col-md-12 d-flex gap-2 flex-wrap">
+                <button type="submit" class="btn btn-consultar-custom"><i class="fa-solid fa-magnifying-glass me-1"></i>Consultar</button>
+                <a asp-action="ExportarExcel" asp-route-fechaDesde="@(Model.FechaDesde?.ToString("yyyy-MM-dd"))" asp-route-fechaHasta="@(Model.FechaHasta?.ToString("yyyy-MM-dd"))" asp-route-areaId="@Model.AreaId" asp-route-tipoAlmuerzo="@Model.TipoAlmuerzo" asp-route-empleado="@Model.Empleado" class="btn btn-excel-custom"><i class="fa-solid fa-file-excel me-1"></i>Exportar Excel</a>
+                <a asp-action="Index" class="btn btn-outline-secondary btn-limpiar-custom">Limpiar</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-4"><div class="card kpi-card h-100"><div class="card-body"><div class="kpi-label">Total general</div><div class="kpi-value">@Model.TotalGeneral</div><div class="kpi-foot">Todos los registros del filtro</div></div></div></div>
+    <div class="col-md-4"><div class="card kpi-card h-100"><div class="card-body"><div class="kpi-label">Almuerzo completo</div><div class="kpi-value">@Model.TotalCompleto</div><div class="kpi-foot">Completos de todos los tipos de día</div></div></div></div>
+    <div class="col-md-4"><div class="card kpi-card h-100"><div class="card-body"><div class="kpi-label">Solo segundo</div><div class="kpi-value">@Model.TotalSoloSegundo</div><div class="kpi-foot">Segundos de todos los tipos de día</div></div></div></div>
+</div>
+
+<div class="card table-card mb-4">
+    <div class="card-body">
+        <div class="section-title-mini"><i class="fa-solid fa-users"></i> Resumen por empleado</div>
+        <p class="legend-note"><strong>Cada empleado ocupa una sola línea.</strong> Cada grupo muestra: <strong>Total agregado</strong>, <strong>Total completo</strong> y <strong>Total segundo</strong>. Un feriado que cae sábado o domingo cuenta únicamente como feriado.</p>
+        @if (filas.Any())
+        {
+            <div class="report-table-wrapper">
+                <table class="table grouped-report">
+                    <thead>
+                        <tr>
+                            <th rowspan="2">CÉDULA</th>
+                            <th rowspan="2">APELLIDOS</th>
+                            <th rowspan="2">NOMBRES</th>
+                            <th colspan="3">DÍAS NORMALES</th>
+                            <th colspan="3">FINES DE SEMANA</th>
+                            <th colspan="3">FERIADOS</th>
+                            <th colspan="3">TOTAL GENERAL</th>
+                        </tr>
+                        <tr>
+                            <th>Total agregado</th><th>Completo</th><th>Segundo</th>
+                            <th>Total agregado</th><th>Completo</th><th>Segundo</th>
+                            <th>Total agregado</th><th>Completo</th><th>Segundo</th>
+                            <th>Total agregado</th><th>Completo</th><th>Segundo</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var fila in filas)
+                        {
+                            <tr>
+                                <td class="identity">@fila.Cedula</td>
+                                <td class="identity">@fila.Apellidos</td>
+                                <td class="identity">@fila.Nombres</td>
+                                <td class="group-normal metric-total">@fila.NormalTotal</td><td class="group-normal">@fila.NormalCompleto</td><td class="group-normal">@fila.NormalSoloSegundo</td>
+                                <td class="group-weekend metric-total">@fila.FinSemanaTotal</td><td class="group-weekend">@fila.FinSemanaCompleto</td><td class="group-weekend">@fila.FinSemanaSoloSegundo</td>
+                                <td class="group-holiday metric-total">@fila.FeriadoTotal</td><td class="group-holiday">@fila.FeriadoCompleto</td><td class="group-holiday">@fila.FeriadoSoloSegundo</td>
+                                <td class="group-general metric-total">@fila.TotalGeneral</td><td class="group-general">@fila.TotalCompleto</td><td class="group-general">@fila.TotalSoloSegundo</td>
+                            </tr>
+                        }
+                    </tbody>
+                    <tfoot>
+                        <tr class="tfoot-total">
+                            <td colspan="3" class="text-end total-label">TOTALES</td>
+                            <td class="total-normal">@totalNormal</td><td class="total-normal">@totalNormalCompleto</td><td class="total-normal">@totalNormalSegundo</td>
+                            <td class="total-weekend">@totalFinSemana</td><td class="total-weekend">@totalFinSemanaCompleto</td><td class="total-weekend">@totalFinSemanaSegundo</td>
+                            <td class="total-holiday">@totalFeriado</td><td class="total-holiday">@totalFeriadoCompleto</td><td class="total-holiday">@totalFeriadoSegundo</td>
+                            <td class="total-general">@Model.TotalGeneral</td><td class="total-general">@Model.TotalCompleto</td><td class="total-general">@Model.TotalSoloSegundo</td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        }
+        else
+        {
+            <div class="empty-state"><i class="fa-regular fa-folder-open"></i><div class="fw-semibold">No se encontraron registros para el filtro seleccionado.</div></div>
+        }
+    </div>
+</div>
+
+<div class="card summary-month-card mb-4">
+    <div class="card-body">
+        <div class="section-title-mini"><i class="fa-solid fa-calendar-check"></i> Resumen mensual por tipo de día</div>
+        <p class="legend-note">El mismo criterio se aplica al mes: Total agregado, Completo y Segundo para cada grupo.</p>
+        <div class="report-table-wrapper">
+            <table class="table grouped-report">
+                <thead>
+                    <tr>
+                        <th rowspan="2">MES</th>
+                        <th colspan="3">DÍAS NORMALES</th>
+                        <th colspan="3">FINES DE SEMANA</th>
+                        <th colspan="3">FERIADOS</th>
+                        <th colspan="3">TOTAL DEL MES</th>
+                    </tr>
+                    <tr>
+                        <th>Total agregado</th><th>Completo</th><th>Segundo</th>
+                        <th>Total agregado</th><th>Completo</th><th>Segundo</th>
+                        <th>Total agregado</th><th>Completo</th><th>Segundo</th>
+                        <th>Total agregado</th><th>Completo</th><th>Segundo</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var mes in resumen)
+                    {
+                        <tr>
+                            <td class="identity">@mes.MesTexto</td>
+                            <td class="group-normal metric-total">@mes.NormalTotal</td><td class="group-normal">@mes.NormalCompleto</td><td class="group-normal">@mes.NormalSoloSegundo</td>
+                            <td class="group-weekend metric-total">@mes.FinSemanaTotal</td><td class="group-weekend">@mes.FinSemanaCompleto</td><td class="group-weekend">@mes.FinSemanaSoloSegundo</td>
+                            <td class="group-holiday metric-total">@mes.FeriadoTotal</td><td class="group-holiday">@mes.FeriadoCompleto</td><td class="group-holiday">@mes.FeriadoSoloSegundo</td>
+                            <td class="group-general metric-total">@mes.TotalGeneral</td><td class="group-general">@mes.TotalCompleto</td><td class="group-general">@mes.TotalSoloSegundo</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

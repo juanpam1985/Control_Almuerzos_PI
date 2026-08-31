@@ -1,0 +1,76 @@
+@model Control_Almuerzos.ViewModels.RegistroManualViewModel
+@{
+    ViewData["Title"] = "Registro manual";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="mb-4">
+    <h2 class="fw-bold mb-1">Registro manual de almuerzo</h2>
+    <p class="text-muted mb-0">Ingreso administrativo para casos especiales: olvido de marcación, soporte de tablet o corrección autorizada.</p>
+</div>
+
+<div class="card shadow-sm border-0" style="border-radius:22px; overflow:hidden;">
+    <div class="card-body p-4">
+        <form asp-action="Create" method="post">
+            @Html.AntiForgeryToken()
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+            <div class="row g-3">
+                <div class="col-lg-6">
+                    <label asp-for="EmpleadoId" class="form-label fw-bold"></label>
+                    <select asp-for="EmpleadoId" class="form-select">
+                        <option value="">Seleccione empleado...</option>
+                        @foreach (var emp in Model.Empleados)
+                        {
+                            <option value="@emp.Id">@emp.Codigo - @emp.Apellidos @emp.Nombres (@emp.Area?.Nombre)</option>
+                        }
+                    </select>
+                    <span asp-validation-for="EmpleadoId" class="text-danger"></span>
+                </div>
+
+                <div class="col-lg-3">
+                    <label asp-for="TipoAlmuerzo" class="form-label fw-bold"></label>
+                    <select asp-for="TipoAlmuerzo" class="form-select">
+                        <option value="Almuerzo completo">Almuerzo completo</option>
+                        <option value="Solo segundo">Solo segundo</option>
+                    </select>
+                    <span asp-validation-for="TipoAlmuerzo" class="text-danger"></span>
+                </div>
+
+                <div class="col-lg-3">
+                    <label asp-for="FechaRegistro" class="form-label fw-bold"></label>
+                    <input asp-for="FechaRegistro" type="date" class="form-control" />
+                    <span asp-validation-for="FechaRegistro" class="text-danger"></span>
+                </div>
+
+                <div class="col-lg-3">
+                    <label asp-for="HoraRegistro" class="form-label fw-bold"></label>
+                    <input asp-for="HoraRegistro" type="time" class="form-control" />
+                    <span asp-validation-for="HoraRegistro" class="text-danger"></span>
+                </div>
+
+                <div class="col-lg-9">
+                    <label asp-for="Observacion" class="form-label fw-bold"></label>
+                    <input asp-for="Observacion" class="form-control" placeholder="Ej.: Registro autorizado por Talento Humano" />
+                    <span asp-validation-for="Observacion" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="alert alert-warning mt-4 mb-0" style="border-radius:16px;">
+                <i class="fa-solid fa-triangle-exclamation me-1"></i>
+                El sistema valida duplicados por empleado y fecha. Todo registro manual queda marcado con origen <strong>Manual</strong> y genera auditoría.
+            </div>
+
+            <div class="mt-4 d-flex gap-2">
+                <button type="submit" class="btn btn-dark px-4">
+                    <i class="fa-solid fa-floppy-disk me-1"></i> Guardar registro
+                </button>
+                <a asp-action="Index" class="btn btn-outline-secondary px-4">Cancelar</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

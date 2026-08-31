@@ -1,0 +1,236 @@
+﻿@model Control_Almuerzos.ViewModels.LoginViewModel
+@{
+    Layout = null;
+    ViewData["Title"] = "Login";
+}
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Login - Control Almuerzos Grafitext</title>
+
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/grafitext.css" asp-append-version="true" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+
+    <style>
+        body.login-body {
+            min-height: 100vh;
+            margin: 0;
+            background: linear-gradient(135deg, #f4f6f9 0%, #e9edf3 100%);
+            font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .login-wrapper {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 30px 15px;
+        }
+
+        .login-card {
+            border: none;
+            border-radius: 28px;
+            overflow: hidden;
+            background: #ffffff;
+            box-shadow: 0 18px 45px rgba(0, 0, 0, 0.12);
+            position: relative;
+        }
+
+            .login-card::before {
+                content: "";
+                display: block;
+                height: 8px;
+                background: linear-gradient(90deg, #111827, #f4b400, #111827);
+            }
+
+        .brand-header {
+            text-align: center;
+            margin-bottom: 28px;
+        }
+
+        .brand-logo {
+            max-width: 130px;
+            max-height: 130px;
+            object-fit: contain;
+            margin-bottom: 14px;
+            filter: drop-shadow(0 6px 12px rgba(0,0,0,0.15));
+        }
+
+        .brand-title {
+            font-size: 2.2rem;
+            font-weight: 800;
+            color: #1f2937;
+            margin-bottom: 6px;
+            letter-spacing: 1px;
+        }
+
+        .brand-subtitle {
+            font-size: 1.08rem;
+            font-weight: 600;
+            color: #6b7280;
+            margin-bottom: 0;
+        }
+
+        .login-panel-title {
+            text-align: center;
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: #111827;
+            margin-bottom: 24px;
+        }
+
+        .form-label {
+            font-size: 1rem;
+            font-weight: 700;
+            color: #1f2937;
+            margin-bottom: 10px;
+        }
+
+        .input-group-text {
+            border-radius: 16px 0 0 16px;
+            border: 2px solid #d1d5db;
+            border-right: none;
+            background-color: #f9fafb;
+            color: #6b7280;
+            min-width: 52px;
+            justify-content: center;
+        }
+
+        .form-control.custom-input {
+            height: 58px;
+            font-size: 1.1rem;
+            border-radius: 0 16px 16px 0;
+            border: 2px solid #d1d5db;
+            border-left: none;
+            background-color: #f9fafb;
+            color: #111827;
+            box-shadow: none;
+        }
+
+            .form-control.custom-input:focus {
+                border-color: #f4b400;
+                background-color: #ffffff;
+                box-shadow: none;
+            }
+
+        .input-group:focus-within .input-group-text {
+            border-color: #f4b400;
+            background-color: #ffffff;
+        }
+
+        .btn-login {
+            background: linear-gradient(90deg, #111827, #1f2937);
+            color: #fff;
+            border: none;
+            border-radius: 18px;
+            font-size: 1.15rem;
+            font-weight: 800;
+            padding: 15px 20px;
+            box-shadow: 0 10px 20px rgba(17, 24, 39, 0.18);
+            transition: all 0.2s ease-in-out;
+        }
+
+            .btn-login:hover {
+                transform: translateY(-2px);
+                background: linear-gradient(90deg, #000000, #111827);
+                color: #fff;
+            }
+
+        .alert-custom {
+            border-radius: 16px;
+            font-size: 1rem;
+            font-weight: 600;
+        }
+
+        .footer-note {
+            margin-top: 24px;
+            text-align: center;
+            color: #6b7280;
+            font-size: 0.92rem;
+        }
+
+        @@media (max-width: 768px) {
+            .brand-title {
+                font-size: 1.9rem;
+            }
+
+            .brand-subtitle {
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body class="login-body">
+
+    <div class="container-fluid login-wrapper">
+        <div class="row justify-content-center w-100">
+            <div class="col-xl-4 col-lg-5 col-md-7 col-sm-10">
+                <div class="card login-card">
+                    <div class="card-body p-4 p-md-5">
+
+                        <div class="brand-header">
+                            <img src="~/images/logo.png" alt="Grafitext" class="brand-logo" />
+                            <h1 class="brand-title">GRAFITEXT</h1>
+                            <p class="brand-subtitle">Sistema de Control de Almuerzos</p>
+                        </div>
+
+                        <div class="login-panel-title">
+                            Acceso Administrativo
+                        </div>
+
+                        <form asp-controller="Account" asp-action="Login" method="post" autocomplete="off">
+                            @Html.AntiForgeryToken()
+
+                            <div class="mb-3">
+                                <label asp-for="UsuarioLogin" class="form-label"></label>
+                                <div class="input-group">
+                                    <span class="input-group-text">
+                                        <i class="fa-solid fa-user"></i>
+                                    </span>
+                                    <input asp-for="UsuarioLogin" class="form-control custom-input" autocomplete="off" />
+                                </div>
+                                <span asp-validation-for="UsuarioLogin" class="text-danger"></span>
+                            </div>
+
+                            <div class="mb-3">
+                                <label asp-for="Clave" class="form-label"></label>
+                                <div class="input-group">
+                                    <span class="input-group-text">
+                                        <i class="fa-solid fa-lock"></i>
+                                    </span>
+                                    <input asp-for="Clave" type="password" class="form-control custom-input" autocomplete="off" />
+                                </div>
+                                <span asp-validation-for="Clave" class="text-danger"></span>
+                            </div>
+
+                            @if (!string.IsNullOrWhiteSpace(Model?.Mensaje))
+                            {
+                                <div class="alert alert-danger alert-custom mt-3">
+                                    <i class="fa-solid fa-circle-exclamation me-2"></i>@Model.Mensaje
+                                </div>
+                            }
+
+                            <div class="d-grid mt-4">
+                                <button type="submit" class="btn btn-login">
+                                    <i class="fa-solid fa-right-to-bracket me-2"></i> Ingresar al Sistema
+                                </button>
+                            </div>
+                        </form>
+
+                        <div class="footer-note">
+                            Plataforma interna • Grafitext
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <partial name="_ValidationScriptsPartial" />
+</body>
+</html>

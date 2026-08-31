@@ -1,0 +1,472 @@
+@model Control_Almuerzos.Models.Configuracion
+@using Control_Almuerzos.Models
+
+@{
+    ViewData["Title"] = "Configuración";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var feriados = ViewBag.Feriados as List<Feriado> ?? new List<Feriado>();
+}
+
+<style>
+    .page-header-config {
+        background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+        border-radius: 24px;
+        padding: 26px 28px;
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.06);
+        border: 1px solid #eef2f7;
+        margin-bottom: 24px;
+        position: relative;
+        overflow: hidden;
+    }
+
+        .page-header-config::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 6px;
+            background: linear-gradient(90deg, #111827, #f4b400, #111827);
+        }
+
+    .page-title-custom {
+        font-size: 2rem;
+        font-weight: 800;
+        color: #1f2937;
+        margin-bottom: 4px;
+    }
+
+    .page-subtitle-custom {
+        font-size: 1rem;
+        color: #6b7280;
+        margin-bottom: 0;
+    }
+
+    .alert-custom-ok {
+        border: none;
+        border-radius: 18px;
+        background: #ecfdf3;
+        color: #166534;
+        font-weight: 700;
+        box-shadow: 0 8px 20px rgba(22, 101, 52, 0.08);
+    }
+
+    .config-card {
+        border: none;
+        border-radius: 24px;
+        background: #ffffff;
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.06);
+        overflow: hidden;
+    }
+
+        .config-card .card-body {
+            padding: 24px;
+        }
+
+    .section-title-mini {
+        font-size: 1.05rem;
+        font-weight: 800;
+        color: #1f2937;
+        margin-bottom: 18px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+        .section-title-mini i {
+            color: #f4b400;
+        }
+
+    .form-label {
+        font-weight: 700;
+        color: #374151;
+        margin-bottom: 8px;
+    }
+
+    .form-control,
+    .form-select {
+        border-radius: 14px;
+        border: 1px solid #dbe2ea;
+        min-height: 46px;
+        box-shadow: none;
+    }
+
+        .form-control:focus,
+        .form-select:focus {
+            border-color: #f4b400;
+            box-shadow: 0 0 0 0.2rem rgba(244, 180, 0, 0.15);
+        }
+
+    .field-box {
+        background: #f8fafc;
+        border: 1px solid #edf2f7;
+        border-radius: 18px;
+        padding: 16px;
+        height: 100%;
+    }
+
+    .switch-card {
+        background: #f8fafc;
+        border: 1px solid #edf2f7;
+        border-radius: 18px;
+        padding: 18px 16px;
+        height: 100%;
+        display: flex;
+        align-items: center;
+    }
+
+    .form-check {
+        margin-bottom: 0;
+    }
+
+    .form-check-input {
+        width: 2.6em;
+        height: 1.35em;
+        margin-top: 0.15em;
+        cursor: pointer;
+    }
+
+        .form-check-input:checked {
+            background-color: #111827;
+            border-color: #111827;
+        }
+
+    .form-check-label {
+        font-weight: 700;
+        color: #374151;
+        margin-left: 8px;
+        cursor: pointer;
+    }
+
+    .logo-preview-card {
+        background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+        border: 1px dashed #cbd5e1;
+        border-radius: 20px;
+        padding: 20px;
+        text-align: center;
+    }
+
+    .logo-preview-img {
+        max-height: 100px;
+        max-width: 280px;
+        object-fit: contain;
+        filter: drop-shadow(0 6px 12px rgba(0,0,0,0.10));
+    }
+
+    .logo-empty {
+        color: #9ca3af;
+        font-weight: 600;
+        font-size: 0.95rem;
+    }
+
+    .btn-guardar-custom {
+        background: linear-gradient(90deg, #111827, #1f2937);
+        color: #fff;
+        border: none;
+        border-radius: 16px;
+        padding: 12px 20px;
+        font-weight: 800;
+        box-shadow: 0 10px 20px rgba(17, 24, 39, 0.16);
+        transition: all 0.2s ease-in-out;
+    }
+
+        .btn-guardar-custom:hover {
+            transform: translateY(-2px);
+            color: #fff;
+            background: linear-gradient(90deg, #000000, #111827);
+        }
+
+    .btn-volver-custom {
+        border-radius: 16px;
+        padding: 12px 20px;
+        font-weight: 700;
+    }
+
+    .validation-summary-errors,
+    .text-danger {
+        font-size: 0.92rem;
+    }
+
+    @@media (max-width: 991px) {
+        .page-title-custom {
+            font-size: 1.7rem;
+        }
+    }
+
+    @@media (max-width: 768px) {
+        .page-header-config {
+            padding: 22px 20px;
+        }
+
+        .page-title-custom {
+            font-size: 1.45rem;
+        }
+
+        .config-card .card-body {
+            padding: 18px;
+        }
+
+        .btn-guardar-custom,
+        .btn-volver-custom {
+            width: 100%;
+            justify-content: center;
+        }
+    }
+</style>
+
+<div class="page-header-config">
+    <div>
+        <h2 class="page-title-custom">Configuración General</h2>
+        <p class="page-subtitle-custom">Parámetros principales del sistema de almuerzos.</p>
+    </div>
+</div>
+
+@if (TempData["OK"] != null)
+{
+    <div class="alert alert-custom-ok mb-4">
+        <i class="fa-solid fa-circle-check me-2"></i>@TempData["OK"]
+    </div>
+}
+
+<div class="card config-card">
+    <div class="card-body">
+        <form asp-action="Index" method="post" enctype="multipart/form-data">
+            @Html.AntiForgeryToken()
+
+            <input type="hidden" asp-for="Id" />
+            <input type="hidden" asp-for="LogoRuta" />
+
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+            <div class="section-title-mini">
+                <i class="fa-solid fa-gears"></i>
+                Datos generales
+            </div>
+
+            <div class="row g-4">
+                <div class="col-md-6">
+                    <div class="field-box">
+                        <label asp-for="NombreEmpresa" class="form-label fw-semibold"></label>
+                        <input asp-for="NombreEmpresa" class="form-control" />
+                        <span asp-validation-for="NombreEmpresa" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="field-box">
+                        <label asp-for="NombreImpresora" class="form-label fw-semibold"></label>
+                        <input asp-for="NombreImpresora" class="form-control" />
+                        <span asp-validation-for="NombreImpresora" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="field-box">
+                        <label asp-for="TextoEncabezadoTicket" class="form-label fw-semibold"></label>
+                        <input asp-for="TextoEncabezadoTicket" class="form-control" />
+                        <span asp-validation-for="TextoEncabezadoTicket" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="field-box">
+                        <label asp-for="TextoPieTicket" class="form-label fw-semibold"></label>
+                        <input asp-for="TextoPieTicket" class="form-control" />
+                        <span asp-validation-for="TextoPieTicket" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="field-box">
+                        <label asp-for="CopiasTicket" class="form-label fw-semibold"></label>
+                        <input asp-for="CopiasTicket" class="form-control" type="number" min="1" max="10" />
+                        <span asp-validation-for="CopiasTicket" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <div class="col-md-8">
+                    <div class="field-box">
+                        <label class="form-label fw-semibold">Logo</label>
+                        <input type="file" name="logoArchivo" class="form-control" accept=".jpg,.jpeg,.png,.webp,.svg" />
+                        <small class="text-muted d-block mt-2">Formatos permitidos: JPG, PNG, WEBP, SVG.</small>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="switch-card">
+                        <div class="form-check form-switch">
+                            <input asp-for="PermitirDuplicadoDiario" class="form-check-input" />
+                            <label asp-for="PermitirDuplicadoDiario" class="form-check-label"></label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="switch-card">
+                        <div class="form-check form-switch">
+                            <input asp-for="ImpresionAutomatica" class="form-check-input" />
+                            <label asp-for="ImpresionAutomatica" class="form-check-label"></label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="switch-card">
+                        <div class="form-check form-switch">
+                            <input asp-for="Activo" class="form-check-input" />
+                            <label asp-for="Activo" class="form-check-label"></label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-12">
+                    <div class="section-title-mini mt-2 mb-3">
+                        <i class="fa-solid fa-image"></i>
+                        Logo actual
+                    </div>
+
+                    <div class="logo-preview-card">
+                        @if (!string.IsNullOrWhiteSpace(Model.LogoRuta))
+                        {
+                            <img src="@Model.LogoRuta" alt="Logo" class="logo-preview-img" />
+                        }
+                        else
+                        {
+                            <div class="logo-empty">
+                                <i class="fa-regular fa-image me-2"></i>No hay logo cargado.
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-4 d-flex gap-2 flex-wrap">
+                <button type="submit" class="btn btn-guardar-custom">
+                    <i class="fa-solid fa-floppy-disk me-2"></i> Guardar Configuración
+                </button>
+                <a asp-controller="Dashboard" asp-action="Index" class="btn btn-outline-secondary btn-volver-custom">
+                    Volver
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+    .holiday-card {
+        border: none;
+        border-radius: 24px;
+        background: #ffffff;
+        box-shadow: 0 12px 30px rgba(0,0,0,.06);
+        overflow: hidden;
+    }
+    .holiday-card .card-body { padding: 24px; }
+    .holiday-help {
+        background: #fff8db;
+        border: 1px solid #fde68a;
+        border-radius: 16px;
+        padding: 14px 16px;
+        color: #713f12;
+        font-weight: 600;
+    }
+    .holiday-table thead th {
+        background: #111827;
+        color: #fff;
+        border: none;
+        white-space: nowrap;
+    }
+    .holiday-table tbody td { vertical-align: middle; }
+    .holiday-date { font-weight: 800; color: #111827; }
+</style>
+
+<div class="card holiday-card mt-4">
+    <div class="card-body">
+        <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3 mb-3">
+            <div>
+                <div class="section-title-mini mb-1">
+                    <i class="fa-solid fa-calendar-days"></i>
+                    Feriados y días especiales
+                </div>
+                <div class="text-muted">Estas fechas se separarán automáticamente de los días normales y de sábados/domingo en los reportes.</div>
+            </div>
+        </div>
+
+        @if (TempData["OKFeriado"] != null)
+        {
+            <div class="alert alert-success border-0 rounded-4">
+                <i class="fa-solid fa-circle-check me-2"></i>@TempData["OKFeriado"]
+            </div>
+        }
+        @if (TempData["ErrorFeriado"] != null)
+        {
+            <div class="alert alert-danger border-0 rounded-4">
+                <i class="fa-solid fa-triangle-exclamation me-2"></i>@TempData["ErrorFeriado"]
+            </div>
+        }
+
+        <div class="holiday-help mb-4">
+            <i class="fa-solid fa-circle-info me-2"></i>
+            Si un feriado cae sábado o domingo, el reporte lo contabiliza como <strong>Feriado</strong> para evitar duplicar el registro.
+        </div>
+
+        <form asp-action="AgregarFeriado" method="post" class="row g-3 align-items-end mb-4">
+            @Html.AntiForgeryToken()
+            <div class="col-md-3">
+                <label class="form-label">Fecha</label>
+                <input type="date" name="fecha" class="form-control" required />
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">Descripción</label>
+                <input type="text" name="descripcion" class="form-control" maxlength="200" placeholder="Ej.: Independencia de Guayaquil" required />
+            </div>
+            <div class="col-md-3 d-grid">
+                <button type="submit" class="btn btn-guardar-custom">
+                    <i class="fa-solid fa-plus me-2"></i>Agregar feriado
+                </button>
+            </div>
+        </form>
+
+        <div class="table-responsive rounded-4 border">
+            <table class="table holiday-table mb-0">
+                <thead>
+                    <tr>
+                        <th>Fecha</th>
+                        <th>Descripción</th>
+                        <th class="text-center" style="width:120px;">Acción</th>
+                    </tr>
+                </thead>
+                <tbody>
+                @if (feriados.Count == 0)
+                {
+                    <tr>
+                        <td colspan="3" class="text-center text-muted py-4">No hay feriados registrados.</td>
+                    </tr>
+                }
+                else
+                {
+                    @foreach (var feriado in feriados)
+                    {
+                        <tr>
+                            <td class="holiday-date">@feriado.Fecha.ToString("dd/MM/yyyy")</td>
+                            <td>@feriado.Descripcion</td>
+                            <td class="text-center">
+                                <form asp-action="EliminarFeriado" method="post" onsubmit="return confirm('¿Eliminar este feriado?');">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@feriado.Id" />
+                                    <button type="submit" class="btn btn-outline-danger btn-sm rounded-3">
+                                        <i class="fa-solid fa-trash"></i>
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

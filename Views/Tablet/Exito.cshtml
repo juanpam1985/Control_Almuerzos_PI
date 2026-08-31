@@ -1,0 +1,186 @@
+﻿@model Control_Almuerzos.Models.RegistroAlmuerzo
+
+@{
+    Layout = null;
+    ViewData["Title"] = "Ticket";
+
+    bool esReimpresion = ViewBag.EsReimpresion == true;
+}
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ticket</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 72mm;
+            background: #fff;
+            color: #000;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        body {
+            padding: 3mm;
+        }
+
+        .ticket {
+            width: 66mm;
+            margin: 0 auto;
+            font-size: 11px;
+            line-height: 1.25;
+        }
+
+        .centro {
+            text-align: center;
+        }
+
+        .empresa {
+            font-size: 14px;
+            font-weight: bold;
+            margin-bottom: 2px;
+        }
+
+        .titulo {
+            font-size: 11px;
+            font-weight: bold;
+            margin-bottom: 6px;
+        }
+
+        .reimpresion {
+            border: 2px solid #000;
+            text-align: center;
+            font-size: 15px;
+            font-weight: 900;
+            padding: 5px 3px;
+            margin: 6px 0;
+            letter-spacing: 1px;
+        }
+
+        .linea {
+            border-top: 1px dashed #000;
+            margin: 6px 0;
+        }
+
+        .fila {
+            margin-bottom: 4px;
+        }
+
+        .tipo {
+            border: 1px solid #000;
+            text-align: center;
+            padding: 4px;
+            margin: 6px 0;
+            font-weight: bold;
+            font-size: 12px;
+        }
+
+        .final {
+            text-align: center;
+            margin-top: 6px;
+            font-size: 10px;
+            font-weight: bold;
+        }
+
+        @@media print {
+            @@page {
+                size: 72mm 100mm;
+                margin: 0;
+            }
+
+            html, body {
+                width: 72mm;
+                margin: 0;
+                padding: 0;
+                background: #fff;
+            }
+
+            body {
+                padding: 3mm;
+            }
+
+            .ticket {
+                width: 66mm;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="ticket">
+
+        <div class="centro">
+            <div class="empresa">Grafitext</div>
+            <div class="titulo">Ticket de Almuerzo</div>
+        </div>
+
+        @if (esReimpresion)
+        {
+            <div class="reimpresion">
+                REIMPRESIÓN
+            </div>
+        }
+
+        <div class="linea"></div>
+
+        <div class="fila">
+            <strong>Código:</strong> @Model.Empleado?.Codigo
+        </div>
+
+        <div class="fila">
+            <strong>Nombre:</strong> @Model.Empleado?.NombreCompleto
+        </div>
+
+        <div class="fila">
+            <strong>Área:</strong> @Model.Empleado?.Area?.Nombre
+        </div>
+
+        <div class="tipo">
+            @Model.TipoAlmuerzo
+        </div>
+
+        <div class="fila">
+            <strong>Fecha:</strong> @Model.FechaRegistro.ToString("dd/MM/yyyy")
+        </div>
+
+        <div class="fila">
+            <strong>Hora:</strong> @DateTime.Today.Add(Model.HoraRegistro).ToString("HH:mm:ss")
+        </div>
+
+        @if (esReimpresion)
+        {
+            <div class="fila">
+                <strong>Reimpreso:</strong> @DateTime.Now.ToString("dd/MM/yyyy HH:mm:ss")
+            </div>
+        }
+
+        <div class="linea"></div>
+
+        <div class="final">
+            Gracias.<br />
+            Presentar este ticket.
+        </div>
+
+    </div>
+
+    <script>
+        window.addEventListener("load", function () {
+            setTimeout(function () {
+                window.print();
+            }, 400);
+        });
+
+        window.onafterprint = function () {
+            window.location.href = '@Url.Action("Index", "Tablet")';
+        };
+    </script>
+</body>
+</html>

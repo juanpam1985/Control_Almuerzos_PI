@@ -1,0 +1,266 @@
+﻿@model Control_Almuerzos.ViewModels.TabletBusquedaViewModel
+@{
+    ViewData["Title"] = "Registro de Almuerzo";
+    Layout = "~/Views/Shared/_LayoutPublico.cshtml";
+}
+
+<style>
+    body {
+        background: linear-gradient(135deg, #f4f6f9 0%, #e9edf3 100%);
+    }
+
+    .almuerzo-wrapper {
+        min-height: 88vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 30px 15px;
+    }
+
+    .almuerzo-card {
+        border: none;
+        border-radius: 28px;
+        overflow: hidden;
+        background: #ffffff;
+        box-shadow: 0 18px 45px rgba(0, 0, 0, 0.12);
+        position: relative;
+    }
+
+        .almuerzo-card::before {
+            content: "";
+            display: block;
+            height: 8px;
+            background: linear-gradient(90deg, #111827, #f4b400, #111827);
+        }
+
+    .brand-header {
+        text-align: center;
+        margin-bottom: 25px;
+    }
+
+    .brand-logo {
+        max-width: 140px;
+        max-height: 140px;
+        object-fit: contain;
+        margin-bottom: 15px;
+        filter: drop-shadow(0 6px 12px rgba(0,0,0,0.15));
+    }
+
+    .brand-title {
+        font-size: 2.4rem;
+        font-weight: 800;
+        color: #1f2937;
+        margin-bottom: 6px;
+        letter-spacing: 1px;
+    }
+
+    .brand-subtitle {
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: #6b7280;
+        margin-bottom: 0;
+    }
+
+    .fecha-hora-box {
+        display: flex;
+        justify-content: center;
+        gap: 18px;
+        flex-wrap: wrap;
+        margin-bottom: 30px;
+    }
+
+    .info-chip {
+        background: #f8fafc;
+        border: 1px solid #e5e7eb;
+        border-radius: 16px;
+        padding: 12px 20px;
+        min-width: 180px;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.04);
+    }
+
+        .info-chip .label {
+            display: block;
+            font-size: 0.85rem;
+            color: #6b7280;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .8px;
+            margin-bottom: 4px;
+        }
+
+        .info-chip .value {
+            font-size: 1.2rem;
+            font-weight: 800;
+            color: #111827;
+        }
+
+    .codigo-label {
+        font-size: 1.4rem;
+        font-weight: 700;
+        color: #1f2937;
+        margin-bottom: 12px;
+    }
+
+    .codigo-input {
+        height: 78px;
+        font-size: 2.2rem !important;
+        font-weight: 800;
+        text-align: center;
+        border-radius: 18px;
+        border: 2px solid #d1d5db;
+        background-color: #f9fafb;
+        color: #111827;
+        transition: all 0.2s ease-in-out;
+    }
+
+        .codigo-input:focus {
+            border-color: #f4b400;
+            box-shadow: 0 0 0 0.25rem rgba(244, 180, 0, 0.20);
+            background-color: #ffffff;
+        }
+
+    .btn-buscar {
+        background: linear-gradient(90deg, #111827, #1f2937);
+        color: #fff;
+        border: none;
+        border-radius: 18px;
+        font-size: 1.5rem;
+        font-weight: 800;
+        padding: 16px 42px;
+        min-width: 220px;
+        box-shadow: 0 10px 20px rgba(17, 24, 39, 0.18);
+        transition: all 0.2s ease-in-out;
+    }
+
+        .btn-buscar:hover {
+            transform: translateY(-2px);
+            background: linear-gradient(90deg, #000000, #111827);
+            color: #fff;
+        }
+
+    .alert-custom {
+        border-radius: 16px;
+        font-size: 1.1rem;
+        font-weight: 600;
+    }
+
+    .footer-note {
+        margin-top: 28px;
+        text-align: center;
+        color: #6b7280;
+        font-size: 0.95rem;
+    }
+
+    @@media (max-width: 768px) {
+        .brand-title {
+            font-size: 1.9rem;
+        }
+
+        .brand-subtitle {
+            font-size: 1.05rem;
+        }
+
+        .codigo-input {
+            font-size: 1.7rem !important;
+            height: 68px;
+        }
+
+        .btn-buscar {
+            width: 100%;
+            font-size: 1.25rem;
+        }
+
+        .info-chip {
+            min-width: 100%;
+        }
+    }
+</style>
+
+<div class="container-fluid almuerzo-wrapper">
+    <div class="row justify-content-center w-100">
+        <div class="col-xl-6 col-lg-7 col-md-9">
+            <div class="card almuerzo-card">
+                <div class="card-body p-4 p-md-5">
+
+                    <div class="brand-header">
+                        <img src="~/images/logo.png" alt="Grafitext" class="brand-logo" />
+                        <h1 class="brand-title">GRAFITEXT</h1>
+                        <p class="brand-subtitle">Registro de Almuerzo</p>
+                    </div>
+
+                    <div class="fecha-hora-box">
+                        <div class="info-chip">
+                            <span class="label">Fecha</span>
+                            <span class="value" id="fechaActual"></span>
+                        </div>
+                        <div class="info-chip">
+                            <span class="label">Hora</span>
+                            <span class="value" id="horaActual"></span>
+                        </div>
+                    </div>
+
+                    <form asp-action="BuscarEmpleado" method="post">
+                        @Html.AntiForgeryToken()
+
+                        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                        @if (!string.IsNullOrWhiteSpace(Model.Mensaje))
+                        {
+                            <div class="alert alert-danger alert-custom mb-4">
+                                @Model.Mensaje
+                            </div>
+                        }
+
+                        <div class="mb-4">
+                            <label asp-for="Codigo" class="form-label codigo-label"></label>
+                            <input asp-for="Codigo" class="form-control codigo-input" autofocus autocomplete="off" />
+                            <span asp-validation-for="Codigo" class="text-danger mt-2 d-block"></span>
+                        </div>
+
+                        <div class="text-center">
+                            <button type="submit" class="btn btn-buscar">
+                                Buscar
+                            </button>
+                        </div>
+                    </form>
+
+                    <div class="footer-note">
+                        Sistema de control de almuerzos • Grafitext
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        function actualizarFechaHora() {
+            const ahora = new Date();
+
+            const fecha = ahora.toLocaleDateString('es-EC', {
+                weekday: 'long',
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric'
+            });
+
+            const hora = ahora.toLocaleTimeString('es-EC', {
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit'
+            });
+
+            document.getElementById('fechaActual').textContent =
+                fecha.charAt(0).toUpperCase() + fecha.slice(1);
+
+            document.getElementById('horaActual').textContent = hora;
+        }
+
+        actualizarFechaHora();
+        setInterval(actualizarFechaHora, 1000);
+    </script>
+}

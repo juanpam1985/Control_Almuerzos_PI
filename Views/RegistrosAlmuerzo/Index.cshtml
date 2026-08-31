@@ -1,0 +1,531 @@
+﻿@model IEnumerable<Control_Almuerzos.Models.RegistroAlmuerzo>
+
+@{
+    ViewData["Title"] = "Registros de Almuerzo";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    var registros = Model ?? Enumerable.Empty<Control_Almuerzos.Models.RegistroAlmuerzo>();
+}
+
+<style>
+    .page-header-registros {
+        background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+        border-radius: 24px;
+        padding: 26px 28px;
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.06);
+        border: 1px solid #eef2f7;
+        margin-bottom: 24px;
+        position: relative;
+        overflow: hidden;
+    }
+
+        .page-header-registros::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 6px;
+            background: linear-gradient(90deg, #111827, #f4b400, #111827);
+        }
+
+    .page-title-custom {
+        font-size: 2rem;
+        font-weight: 800;
+        color: #1f2937;
+        margin-bottom: 4px;
+    }
+
+    .page-subtitle-custom {
+        font-size: 1rem;
+        color: #6b7280;
+        margin-bottom: 0;
+    }
+
+    .summary-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        padding: 12px 18px;
+        border-radius: 16px;
+        background: #f8fafc;
+        border: 1px solid #e5e7eb;
+        color: #374151;
+        font-weight: 800;
+        box-shadow: 0 6px 16px rgba(0,0,0,0.04);
+    }
+
+    .filter-card,
+    .table-card {
+        border: none;
+        border-radius: 24px;
+        background: #ffffff;
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.06);
+        overflow: hidden;
+    }
+
+        .filter-card .card-body,
+        .table-card .card-body {
+            padding: 22px;
+        }
+
+    .section-title-mini {
+        font-size: 1.05rem;
+        font-weight: 800;
+        color: #1f2937;
+        margin-bottom: 18px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+        .section-title-mini i {
+            color: #f4b400;
+        }
+
+    .form-label {
+        font-weight: 700;
+        color: #374151;
+        margin-bottom: 8px;
+    }
+
+    .form-control,
+    .form-select {
+        border-radius: 14px;
+        border: 1px solid #dbe2ea;
+        min-height: 46px;
+        box-shadow: none;
+    }
+
+        .form-control:focus,
+        .form-select:focus {
+            border-color: #f4b400;
+            box-shadow: 0 0 0 0.2rem rgba(244, 180, 0, 0.15);
+        }
+
+    .btn-buscar-custom {
+        background: #111827;
+        color: #fff;
+        border: none;
+        border-radius: 14px;
+        font-weight: 700;
+        padding: 10px 18px;
+    }
+
+        .btn-buscar-custom:hover {
+            background: #000000;
+            color: #fff;
+        }
+
+    .btn-limpiar-custom {
+        border-radius: 14px;
+        font-weight: 700;
+        padding: 10px 18px;
+    }
+
+    .alert-custom-ok {
+        border: none;
+        border-radius: 18px;
+        background: #ecfdf3;
+        color: #166534;
+        font-weight: 700;
+        box-shadow: 0 8px 20px rgba(22, 101, 52, 0.08);
+    }
+
+    .table thead th {
+        background: #f8fafc;
+        color: #374151;
+        font-size: 0.92rem;
+        font-weight: 800;
+        border-bottom: 1px solid #e5e7eb;
+        white-space: nowrap;
+        padding-top: 14px;
+        padding-bottom: 14px;
+    }
+
+    .table tbody td {
+        vertical-align: middle;
+        border-color: #eef2f7;
+        color: #374151;
+        padding-top: 14px;
+        padding-bottom: 14px;
+    }
+
+    .table tbody tr:hover {
+        background-color: #f9fafb;
+    }
+
+    .fecha-box,
+    .hora-box,
+    .codigo-badge,
+    .user-box {
+        display: inline-block;
+        padding: 7px 11px;
+        border-radius: 12px;
+        font-weight: 700;
+        font-size: 0.88rem;
+    }
+
+    .fecha-box {
+        background: #f8fafc;
+        border: 1px solid #e5e7eb;
+        color: #374151;
+    }
+
+    .hora-box {
+        background: #f3f4f6;
+        color: #111827;
+    }
+
+    .codigo-badge {
+        background: #f3f4f6;
+        color: #111827;
+        font-weight: 800;
+    }
+
+    .user-box {
+        background: #eff6ff;
+        color: #1d4ed8;
+    }
+
+    .empleado-nombre {
+        font-weight: 700;
+        color: #111827;
+    }
+
+    .area-text,
+    .origen-text {
+        color: #4b5563;
+        font-weight: 600;
+    }
+
+    .tipo-badge,
+    .estado-badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 7px 12px;
+        border-radius: 999px;
+        font-size: 0.84rem;
+        font-weight: 800;
+        border: 1px solid transparent;
+        white-space: nowrap;
+    }
+
+    .tipo-completo {
+        background: #ecfdf3;
+        color: #027a48;
+        border-color: #d1fadf;
+    }
+
+    .tipo-segundo {
+        background: #fff7ed;
+        color: #c2410c;
+        border-color: #fed7aa;
+    }
+
+    .estado-activo {
+        background: #ecfdf3;
+        color: #027a48;
+        border-color: #d1fadf;
+    }
+
+    .estado-anulado {
+        background: #fef2f2;
+        color: #b42318;
+        border-color: #fecaca;
+    }
+
+    .acciones-box {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+    .btn-accion {
+        width: 36px;
+        height: 36px;
+        border-radius: 12px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid #dbe2ea;
+        background: #fff;
+        transition: all 0.2s ease-in-out;
+        text-decoration: none;
+    }
+
+        .btn-accion:hover {
+            transform: translateY(-1px);
+        }
+
+    .btn-ver {
+        color: #111827;
+    }
+
+        .btn-ver:hover {
+            background: #f3f4f6;
+            color: #111827;
+            border-color: #cfd8e3;
+        }
+
+    .btn-anular {
+        color: #b42318;
+    }
+
+        .btn-anular:hover {
+            background: #fef2f2;
+            color: #b42318;
+            border-color: #fecaca;
+        }
+
+    .empty-state {
+        text-align: center;
+        padding: 35px 15px;
+        color: #6b7280;
+    }
+
+        .empty-state i {
+            font-size: 2rem;
+            color: #d1d5db;
+            display: block;
+            margin-bottom: 10px;
+        }
+
+    @@media (max-width: 991px) {
+        .page-title-custom {
+            font-size: 1.7rem;
+        }
+    }
+
+    @@media (max-width: 768px) {
+        .page-header-registros {
+            padding: 22px 20px;
+        }
+
+        .page-title-custom {
+            font-size: 1.45rem;
+        }
+
+        .filter-card .card-body,
+        .table-card .card-body {
+            padding: 18px;
+        }
+    }
+</style>
+
+<div class="page-header-registros">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+        <div>
+            <h2 class="page-title-custom">Registros de Almuerzo</h2>
+            <p class="page-subtitle-custom">Consulta y control de registros realizados.</p>
+        </div>
+
+        <div class="summary-chip">
+            <i class="fa-solid fa-clipboard-list"></i>
+            Total registros: @registros.Count()
+        </div>
+    </div>
+</div>
+
+@if (TempData["OK"] != null)
+{
+    <div class="alert alert-custom-ok mb-4">
+        <i class="fa-solid fa-circle-check me-2"></i>@TempData["OK"]
+    </div>
+}
+
+<div class="card filter-card mb-4">
+    <div class="card-body">
+        <div class="section-title-mini">
+            <i class="fa-solid fa-filter"></i>
+            Filtros de búsqueda
+        </div>
+
+        <form method="get" class="row g-3">
+            <div class="col-md-2">
+                <label class="form-label fw-semibold">Código</label>
+                <input type="text" name="codigo" value="@ViewBag.Codigo" class="form-control" />
+            </div>
+
+            <div class="col-md-2">
+                <label class="form-label fw-semibold">Nombre</label>
+                <input type="text" name="nombre" value="@ViewBag.Nombre" class="form-control" />
+            </div>
+
+            <div class="col-md-2">
+                <label class="form-label fw-semibold">Área</label>
+                <select name="areaId" class="form-select" asp-items="ViewBag.Areas">
+                    <option value="">Todas</option>
+                </select>
+            </div>
+
+            <div class="col-md-2">
+                <label class="form-label fw-semibold">Tipo</label>
+                <select name="tipoAlmuerzo" class="form-select">
+                    <option value="">Todos</option>
+                    @if ((string?)ViewBag.TipoAlmuerzo == "Almuerzo completo")
+                    {
+                        <option value="Almuerzo completo" selected>Almuerzo completo</option>
+                    }
+                    else
+                    {
+                        <option value="Almuerzo completo">Almuerzo completo</option>
+                    }
+
+                    @if ((string?)ViewBag.TipoAlmuerzo == "Solo segundo")
+                    {
+                        <option value="Solo segundo" selected>Solo segundo</option>
+                    }
+                    else
+                    {
+                        <option value="Solo segundo">Solo segundo</option>
+                    }
+                </select>
+            </div>
+
+            <div class="col-md-2">
+                <label class="form-label fw-semibold">Desde</label>
+                <input type="date" name="fechaDesde" value="@ViewBag.FechaDesde" class="form-control" />
+            </div>
+
+            <div class="col-md-2">
+                <label class="form-label fw-semibold">Hasta</label>
+                <input type="date" name="fechaHasta" value="@ViewBag.FechaHasta" class="form-control" />
+            </div>
+
+            <div class="col-md-2">
+                <label class="form-label fw-semibold">Estado</label>
+                <select name="estado" class="form-select">
+                    <option value="">Todos</option>
+                    @if ((string?)ViewBag.Estado == "ACTIVO")
+                    {
+                        <option value="ACTIVO" selected>ACTIVO</option>
+                    }
+                    else
+                    {
+                        <option value="ACTIVO">ACTIVO</option>
+                    }
+
+                    @if ((string?)ViewBag.Estado == "ANULADO")
+                    {
+                        <option value="ANULADO" selected>ANULADO</option>
+                    }
+                    else
+                    {
+                        <option value="ANULADO">ANULADO</option>
+                    }
+                </select>
+            </div>
+
+            <div class="col-md-12 d-flex gap-2 flex-wrap">
+                <button type="submit" class="btn btn-buscar-custom">
+                    <i class="fa-solid fa-magnifying-glass me-1"></i> Buscar
+                </button>
+                <a asp-action="Index" class="btn btn-outline-secondary btn-limpiar-custom">
+                    Limpiar
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card table-card">
+    <div class="card-body table-responsive">
+        <div class="section-title-mini mb-3">
+            <i class="fa-solid fa-table-list"></i>
+            Historial de registros
+        </div>
+
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Fecha</th>
+                    <th>Hora</th>
+                    <th>Código</th>
+                    <th>Nombre</th>
+                    <th>Área</th>
+                    <th>Tipo</th>
+                    <th>Origen</th>
+                    <th>Usuario</th>
+                    <th>Estado</th>
+                    <th style="width: 140px;">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (registros.Any())
+                {
+                    @foreach (var item in registros)
+                    {
+                        var tipo = (item.TipoAlmuerzo ?? "").Trim().ToLower();
+                        var claseTipo = tipo.Contains("completo")
+                        ? "tipo-badge tipo-completo"
+                        : "tipo-badge tipo-segundo";
+
+                        var estadoClase = item.Estado == "ACTIVO"
+                        ? "estado-badge estado-activo"
+                        : "estado-badge estado-anulado";
+
+                        <tr>
+                            <td>
+                                <span class="fecha-box">@item.FechaRegistro.ToString("dd/MM/yyyy")</span>
+                            </td>
+                            <td>
+                                <span class="hora-box">@DateTime.Today.Add(item.HoraRegistro).ToString("HH:mm:ss")</span>
+                            </td>
+                            <td>
+                                <span class="codigo-badge">@item.Empleado?.Codigo</span>
+                            </td>
+                            <td>
+                                <span class="empleado-nombre">@item.Empleado?.NombreCompleto</span>
+                            </td>
+                            <td>
+                                <span class="area-text">@item.Empleado?.Area?.Nombre</span>
+                            </td>
+                            <td>
+                                <span class="@claseTipo">@item.TipoAlmuerzo</span>
+                            </td>
+                            <td>
+                                <span class="origen-text">@item.OrigenRegistro</span>
+                            </td>
+                            <td>
+                                <span class="user-box">@item.UsuarioRegistro</span>
+                            </td>
+                            <td>
+                                <span class="@estadoClase">@item.Estado</span>
+                            </td>
+                            <td>
+                                <div class="acciones-box">
+                                    <a asp-action="Details" asp-route-id="@item.Id" class="btn-accion btn-ver" title="Ver detalle">
+                                        <i class="fa-solid fa-eye"></i>
+                                    </a>
+
+                                    @if (item.Estado == "ACTIVO")
+                                    {
+                                        <form asp-action="Anular" method="post" onsubmit="return confirm('¿Deseas anular este registro?');" class="m-0">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@item.Id" />
+                                            <button type="submit" class="btn-accion btn-anular" title="Anular registro">
+                                                <i class="fa-solid fa-ban"></i>
+                                            </button>
+                                        </form>
+                                    }
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="10">
+                            <div class="empty-state">
+                                <i class="fa-regular fa-folder-open"></i>
+                                <div class="fw-semibold">No se encontraron registros.</div>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

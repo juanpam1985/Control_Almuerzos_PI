@@ -1,0 +1,65 @@
+﻿@model Control_Almuerzos.ViewModels.CambiarClaveViewModel
+
+@{
+    ViewData["Title"] = "Restablecer contraseña";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="mb-4">
+    <h2 class="fw-bold mb-1">Restablecer contraseña</h2>
+    <p class="text-muted mb-0">Asigne una nueva contraseña al usuario sin necesidad de conocer la anterior.</p>
+</div>
+
+<div class="card shadow-sm border-0">
+    <div class="card-body">
+        <div class="mb-3">
+            <p class="mb-1"><strong>Nombre:</strong> @ViewBag.UsuarioNombre</p>
+            <p class="mb-0"><strong>Usuario:</strong> @ViewBag.UsuarioLogin</p>
+        </div>
+
+        <div class="alert alert-warning border-0 shadow-sm mb-4">
+            <div class="d-flex gap-2 align-items-start">
+                <i class="fa-solid fa-shield-halved mt-1"></i>
+                <div>
+                    <strong>Restablecimiento seguro</strong><br />
+                    La contraseña anterior no se muestra ni se recupera. La nueva contraseña se almacenará únicamente como hash BCrypt.
+                    Al guardar también se eliminará cualquier bloqueo temporal por intentos fallidos.
+                </div>
+            </div>
+        </div>
+
+        <form asp-action="CambiarClave" method="post">
+            @Html.AntiForgeryToken()
+
+            <input type="hidden" asp-for="Id" />
+
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label asp-for="NuevaClave" class="form-label fw-semibold"></label>
+                    <input asp-for="NuevaClave" class="form-control" />
+                    <span asp-validation-for="NuevaClave" class="text-danger"></span>
+                    <div class="form-text">Mínimo 8 caracteres, con mayúscula, minúscula, número y símbolo.</div>
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="ConfirmarClave" class="form-label fw-semibold"></label>
+                    <input asp-for="ConfirmarClave" class="form-control" />
+                    <span asp-validation-for="ConfirmarClave" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="mt-4 d-flex gap-2">
+                <button type="submit" class="btn btn-grafitext fw-bold">
+                    <i class="fa-solid fa-key me-2"></i>Restablecer contraseña
+                </button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Cancelar</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

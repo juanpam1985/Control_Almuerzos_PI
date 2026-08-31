@@ -1,0 +1,118 @@
+﻿@model Control_Almuerzos.ViewModels.EmpleadoCargaMasivaViewModel
+
+@{
+    ViewData["Title"] = "Carga Masiva de Empleados";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="mb-4">
+    <h2 class="fw-bold mb-1">Carga Masiva de Empleados</h2>
+    <p class="text-muted mb-0">Importar empleados desde archivo Excel</p>
+</div>
+
+@if (TempData["OK"] != null)
+{
+    <div class="alert alert-success shadow-sm">
+        @TempData["OK"]
+    </div>
+}
+
+<div class="card shadow-sm border-0 mb-4">
+    <div class="card-body">
+        <form asp-action="CargaMasiva" method="post" enctype="multipart/form-data">
+            @Html.AntiForgeryToken()
+
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+            <div class="mb-3">
+                <label asp-for="ArchivoExcel" class="form-label fw-semibold"></label>
+                <input asp-for="ArchivoExcel" type="file" class="form-control" accept=".xlsx" />
+                <span asp-validation-for="ArchivoExcel" class="text-danger"></span>
+            </div>
+
+            <div class="alert alert-info">
+                <strong>Formato esperado del Excel:</strong><br />
+                Columna 1: Código<br />
+                Columna 2: Nombres<br />
+                Columna 3: Apellidos<br />
+                Columna 4: Cédula<br />
+                Columna 5: Área<br />
+                Columna 6: Cargo<br />
+                Columna 7: Activo
+            </div>
+
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-grafitext fw-bold">
+                    <i class="fa-solid fa-file-import me-2"></i>Importar Excel
+                </button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Volver</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@if (Model.TotalFilas > 0)
+{
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-body">
+            <h5 class="fw-bold mb-3">Resultado de importación</h5>
+
+            <div class="row g-3">
+                <div class="col-md-3">
+                    <div class="card border-0 bg-light">
+                        <div class="card-body">
+                            <div class="text-muted">Filas procesadas</div>
+                            <div class="fs-3 fw-bold">@Model.TotalFilas</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-3">
+                    <div class="card border-0 bg-light">
+                        <div class="card-body">
+                            <div class="text-muted">Insertados</div>
+                            <div class="fs-3 fw-bold text-success">@Model.Insertados</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-3">
+                    <div class="card border-0 bg-light">
+                        <div class="card-body">
+                            <div class="text-muted">Actualizados</div>
+                            <div class="fs-3 fw-bold text-primary">@Model.Actualizados</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-3">
+                    <div class="card border-0 bg-light">
+                        <div class="card-body">
+                            <div class="text-muted">Omitidos</div>
+                            <div class="fs-3 fw-bold text-danger">@Model.Omitidos</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@if (Model.Errores.Any())
+{
+    <div class="card shadow-sm border-0">
+        <div class="card-body">
+            <h5 class="fw-bold text-danger mb-3">Observaciones / errores</h5>
+            <ul class="mb-0">
+                @foreach (var error in Model.Errores)
+                {
+                    <li>@error</li>
+                }
+            </ul>
+        </div>
+    </div>
+}
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

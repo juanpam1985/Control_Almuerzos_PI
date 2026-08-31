@@ -1,0 +1,149 @@
+﻿@model Control_Almuerzos.Models.RegistroAlmuerzo
+
+@{
+    ViewData["Title"] = "Almuerzo ya registrado";
+    Layout = "~/Views/Shared/_LayoutPublico.cshtml";
+}
+
+<style>
+    body {
+        background: #eef1f5;
+    }
+
+    .card-ya-registro {
+        border-radius: 24px;
+        overflow: hidden;
+        background: #ffffff;
+    }
+
+    .icono-aviso {
+        color: #f4b400;
+    }
+
+    .titulo-principal {
+        font-size: 2.4rem;
+        font-weight: 900;
+        color: #111827;
+    }
+
+    .mensaje-aviso {
+        border-radius: 18px;
+        font-size: 1.25rem;
+        font-weight: 600;
+    }
+
+    .info-box {
+        background: #f8fafc;
+        border: 1px solid #e5e7eb;
+        border-radius: 18px;
+        padding: 18px;
+        text-align: left;
+    }
+
+        .info-box p {
+            margin-bottom: 8px;
+            font-size: 1.1rem;
+            color: #111827;
+        }
+
+    .btn-reimprimir {
+        background: #ffc400;
+        border-color: #ffc400;
+        color: #000000;
+        border-radius: 12px;
+        font-weight: 800;
+    }
+
+        .btn-reimprimir:hover {
+            background: #e6b000;
+            border-color: #e6b000;
+            color: #000000;
+        }
+
+    .btn-volver {
+        border-radius: 12px;
+        font-weight: 700;
+    }
+
+    @@media (max-width: 768px) {
+        .titulo-principal {
+            font-size: 1.8rem;
+        }
+
+        .btn {
+            width: 100%;
+        }
+    }
+</style>
+
+<div class="row justify-content-center">
+    <div class="col-lg-8 col-xl-7">
+        <div class="card shadow-lg border-0 card-ya-registro">
+            <div class="card-body p-5 text-center">
+
+                <div class="mb-4 icono-aviso">
+                    <i class="fa-solid fa-triangle-exclamation fa-5x"></i>
+                </div>
+
+                <h1 class="titulo-principal mb-3">
+                    Almuerzo ya registrado
+                </h1>
+
+                <div class="alert alert-warning mensaje-aviso mb-4">
+                    El colaborador ya registró almuerzo hoy.
+                    <br />
+                    Puede reimprimir el ticket registrado.
+                </div>
+
+                <div class="info-box mb-4">
+                    <p>
+                        <strong>Código:</strong>
+                        @Model.Empleado?.Codigo
+                    </p>
+
+                    <p>
+                        <strong>Nombre:</strong>
+                        @Model.Empleado?.NombreCompleto
+                    </p>
+
+                    <p>
+                        <strong>Área:</strong>
+                        @Model.Empleado?.Area?.Nombre
+                    </p>
+
+                    <p>
+                        <strong>Tipo de almuerzo:</strong>
+                        @Model.TipoAlmuerzo
+                    </p>
+
+                    <p>
+                        <strong>Fecha:</strong>
+                        @Model.FechaRegistro.ToString("dd/MM/yyyy")
+                    </p>
+
+                    <p class="mb-0">
+                        <strong>Hora:</strong>
+                        @DateTime.Today.Add(Model.HoraRegistro).ToString("HH:mm:ss")
+                    </p>
+                </div>
+
+                <div class="d-flex justify-content-center gap-3 flex-wrap">
+                    <form asp-action="Reimprimir" method="post">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="id" value="@Model.Id" />
+
+                        <button type="submit" class="btn btn-reimprimir btn-lg px-5">
+                            <i class="fa-solid fa-print me-2"></i>
+                            Reimprimir ticket
+                        </button>
+                    </form>
+
+                    <a asp-action="Index" class="btn btn-outline-dark btn-lg px-5 btn-volver">
+                        Volver
+                    </a>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>

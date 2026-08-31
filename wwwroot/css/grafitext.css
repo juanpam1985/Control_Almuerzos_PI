@@ -1,0 +1,31 @@
+﻿body {
+    font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.barra-grafitext {
+    background: linear-gradient(90deg, #1f1f1f 0%, #3b3b3b 100%);
+}
+
+.btn-grafitext {
+    background-color: #f4c400;
+    color: #000;
+    border: none;
+}
+
+    .btn-grafitext:hover {
+        background-color: #ddb000;
+        color: #000;
+    }
+
+.tarjeta-kpi {
+    border-radius: 18px;
+    background: #ffffff;
+}
+
+.login-body {
+    background: linear-gradient(135deg, #f7f7f7 0%, #e9e9e9 100%);
+}
+
+.fondo-publico {
+    background: #f8f9fa;
+}

@@ -1,0 +1,107 @@
+@model Control_Almuerzos.ViewModels.AnaliticaIaViewModel
+@{
+    ViewData["Title"] = "Analítica IA";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var labels = string.Join(",", Model.SerieUltimosDias.Select(x => "'" + x.Fecha.ToString("dd/MM") + "'"));
+    var data = string.Join(",", Model.SerieUltimosDias.Select(x => x.Cantidad));
+}
+
+<div class="mb-4">
+    <h2 class="fw-bold mb-1"><i class="fa-solid fa-brain me-2 text-warning"></i>Analítica predictiva con IA</h2>
+    <p class="text-muted mb-0">Modelo simple de predicción basado en comportamiento histórico de registros, promedio de 30 días y patrón del día de la semana.</p>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm h-100" style="border-radius:20px;">
+            <div class="card-body">
+                <div class="text-muted fw-bold">Registros hoy</div>
+                <div class="display-6 fw-bold">@Model.RegistrosHoy</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm h-100" style="border-radius:20px;">
+            <div class="card-body">
+                <div class="text-muted fw-bold">Promedio 30 días</div>
+                <div class="display-6 fw-bold">@Model.PromedioDiario30Dias</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm h-100" style="border-radius:20px;">
+            <div class="card-body">
+                <div class="text-muted fw-bold">Proyección IA</div>
+                <div class="display-6 fw-bold text-warning">@Model.ProyeccionHoy</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm h-100" style="border-radius:20px;">
+            <div class="card-body">
+                <div class="text-muted fw-bold">Día analizado</div>
+                <div class="h3 fw-bold text-capitalize">@Model.DiaSemana</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm" style="border-radius:22px;">
+            <div class="card-body p-4">
+                <h5 class="fw-bold mb-3">Tendencia últimos 30 días</h5>
+                <canvas id="graficoIa" height="115"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm h-100" style="border-radius:22px;">
+            <div class="card-body p-4">
+                <h5 class="fw-bold mb-3">Proyección por tipo</h5>
+                <div class="d-flex justify-content-between align-items-center border-bottom py-2">
+                    <span>Almuerzo completo</span>
+                    <strong>@Model.ProyeccionAlmuerzoCompleto</strong>
+                </div>
+                <div class="d-flex justify-content-between align-items-center border-bottom py-2">
+                    <span>Solo segundo</span>
+                    <strong>@Model.ProyeccionSoloSegundo</strong>
+                </div>
+                <div class="alert alert-info mt-4 mb-0" style="border-radius:16px;">
+                    <strong>Recomendación:</strong><br />@Model.Recomendacion
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm mt-4" style="border-radius:22px;">
+    <div class="card-body p-4">
+        <h5 class="fw-bold mb-2">Cómo funciona la IA en este proyecto</h5>
+        <p class="mb-0 text-muted">
+            El módulo calcula patrones de demanda usando datos históricos: promedio general, comportamiento por día de semana y proporción por tipo de almuerzo. Con esa información estima la cantidad probable del día y propone una acción operativa. Es una IA explicable, sencilla de defender y útil para tomar decisiones.
+        </p>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    const ctx = document.getElementById('graficoIa');
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: [@Html.Raw(labels)],
+            datasets: [{
+                label: 'Registros',
+                data: [@Html.Raw(data)],
+                tension: 0.35,
+                fill: false
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: { legend: { display: false } },
+            scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+        }
+    });
+</script>

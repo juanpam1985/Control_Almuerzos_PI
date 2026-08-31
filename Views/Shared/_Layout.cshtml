@@ -1,0 +1,577 @@
+@using Microsoft.AspNetCore.Http
+@using System.Security.Claims
+
+@{
+    var autenticado = User.Identity?.IsAuthenticated == true;
+    var usuarioNombre = Context.Session.GetString("UsuarioNombre") ?? User.Identity?.Name ?? "Usuario";
+    var usuarioRol = Context.Session.GetString("UsuarioRol") ?? User.FindFirst(ClaimTypes.Role)?.Value ?? string.Empty;
+    var controllerActual = ViewContext.RouteData.Values["controller"]?.ToString() ?? string.Empty;
+    var inicial = !string.IsNullOrWhiteSpace(usuarioNombre) ? usuarioNombre.Substring(0, 1).ToUpper() : "U";
+
+    var enRegistros = controllerActual == "RegistrosAlmuerzo";
+    var enAdministracion = controllerActual == "Areas" || controllerActual == "Empleados" || controllerActual == "Configuracion" || controllerActual == "Usuarios";
+}
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Control de Almuerzos</title>
+
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/grafitext.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+
+    <style>
+        body {
+            background: #f5f7fb;
+            margin-bottom: 0;
+        }
+
+        .layout-navbar {
+            background: #172132;
+            border-bottom: 4px solid #f4b400;
+            box-shadow: 0 6px 18px rgba(0,0,0,.15);
+            padding: 9px 16px;
+            min-height: 84px;
+            overflow: visible !important;
+        }
+
+        .nav-shell {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            position: relative;
+            overflow: visible !important;
+        }
+
+        .brand-wrap {
+            flex: 0 0 auto;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            min-width: 300px;
+        }
+
+        .brand-logo-box {
+            width: 58px;
+            height: 58px;
+            flex: 0 0 58px;
+            border-radius: 15px;
+            background: rgba(255,255,255,.08);
+            border: 1px solid rgba(255,255,255,.11);
+            padding: 7px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .brand-logo {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .brand-title {
+            color: #fff;
+            font-size: 1.23rem;
+            font-weight: 900;
+            line-height: 1.05;
+            white-space: nowrap;
+        }
+
+        .brand-subtitle {
+            color: rgba(255,255,255,.72);
+            font-size: .8rem;
+            font-weight: 650;
+            margin-top: 3px;
+        }
+
+        .main-menu-wrap {
+            flex: 1 1 auto;
+            min-width: 0;
+            display: flex !important;
+            justify-content: center;
+            overflow: visible !important;
+        }
+
+        .main-menu {
+            width: auto;
+            display: flex;
+            flex-direction: row !important;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            flex-wrap: nowrap;
+            margin: 0;
+            padding: 0;
+            overflow: visible !important;
+        }
+
+        .main-menu > .nav-item {
+            flex: 0 0 auto;
+            position: relative;
+        }
+
+        .main-menu .nav-link,
+        .classic-drop-btn {
+            min-height: 52px;
+            display: inline-flex;
+            flex-direction: row;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 8px 13px !important;
+            border-radius: 12px;
+            color: rgba(255,255,255,.9) !important;
+            font-weight: 750;
+            font-size: .93rem;
+            white-space: nowrap;
+            transition: background-color .15s ease, color .15s ease, box-shadow .15s ease;
+            text-decoration: none;
+        }
+
+        .classic-drop-btn {
+            background: transparent;
+            border: 0;
+            outline: 0;
+        }
+
+        .main-menu .nav-link i,
+        .classic-drop-btn i {
+            color: #fff;
+            font-size: 1rem;
+            width: 18px;
+            text-align: center;
+        }
+
+        .main-menu .nav-link:hover,
+        .main-menu .nav-link:focus,
+        .classic-drop-btn:hover,
+        .classic-drop-btn:focus {
+            color: #fff !important;
+            background: rgba(255,255,255,.09);
+        }
+
+        .main-menu .nav-link.active,
+        .classic-drop-btn.active {
+            color: #fff !important;
+            background: rgba(255,255,255,.11);
+            box-shadow: inset 0 -3px 0 #f4b400;
+        }
+
+        /*
+           MENÚ CLÁSICO PROPIO.
+           No usa .dropdown ni .dropdown-menu de Bootstrap,
+           así evitamos que site.css/grafitext.css lo conviertan en una tarjeta grande.
+        */
+        .classic-dropdown {
+            position: relative !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            overflow: visible !important;
+        }
+
+        .classic-caret {
+            margin-left: 2px;
+            font-size: .68rem;
+            color: rgba(255,255,255,.8);
+        }
+
+        .classic-dropdown-menu {
+            display: none !important;
+            position: absolute !important;
+            top: calc(100% + 4px) !important;
+            left: 0 !important;
+            right: auto !important;
+            bottom: auto !important;
+            transform: none !important;
+            float: none !important;
+            z-index: 3000 !important;
+
+            min-width: 205px !important;
+            width: max-content !important;
+            max-width: 280px !important;
+            height: auto !important;
+            max-height: none !important;
+
+            margin: 0 !important;
+            padding: 4px 0 !important;
+            list-style: none !important;
+
+            background: #fff !important;
+            border: 1px solid #d7dce3 !important;
+            border-radius: 6px !important;
+            box-shadow: 0 8px 18px rgba(0,0,0,.18) !important;
+            overflow: hidden !important;
+        }
+
+        .classic-dropdown-menu.show {
+            display: block !important;
+        }
+
+        .classic-dropdown-menu li {
+            display: block !important;
+            width: 100% !important;
+            height: auto !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            list-style: none !important;
+        }
+
+        .classic-dropdown-menu a {
+            display: flex !important;
+            align-items: center !important;
+            width: 100% !important;
+            min-height: 0 !important;
+            height: auto !important;
+            margin: 0 !important;
+            padding: 8px 12px !important;
+            border: 0 !important;
+            border-radius: 0 !important;
+            background: #fff !important;
+            color: #212529 !important;
+            font-size: 14px !important;
+            font-weight: 500 !important;
+            line-height: 1.2 !important;
+            text-decoration: none !important;
+            white-space: nowrap !important;
+            box-shadow: none !important;
+        }
+
+        .classic-dropdown-menu a i {
+            flex: 0 0 20px !important;
+            width: 20px !important;
+            margin-right: 8px !important;
+            color: #b98200 !important;
+            font-size: 14px !important;
+            text-align: center !important;
+        }
+
+        .classic-dropdown-menu a:hover,
+        .classic-dropdown-menu a:focus {
+            background: #f3f4f6 !important;
+            color: #111827 !important;
+        }
+
+        .classic-divider {
+            height: 1px !important;
+            margin: 4px 0 !important;
+            padding: 0 !important;
+            background: #e3e6ea !important;
+            border: 0 !important;
+        }
+
+        .user-panel {
+            flex: 0 0 auto;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(255,255,255,.07);
+            border: 1px solid rgba(255,255,255,.10);
+            border-radius: 17px;
+            padding: 8px 10px;
+            white-space: nowrap;
+        }
+
+        .user-avatar {
+            width: 44px;
+            height: 44px;
+            flex: 0 0 44px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #f4b400;
+            color: #111827;
+            font-weight: 900;
+        }
+
+        .user-info { min-width: 0; }
+
+        .user-name {
+            color: #fff;
+            font-size: .9rem;
+            font-weight: 800;
+            line-height: 1.05;
+            max-width: 145px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .user-role {
+            color: rgba(255,255,255,.68);
+            font-size: .76rem;
+            line-height: 1.1;
+            margin-top: 3px;
+            max-width: 145px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .btn-salir {
+            border-radius: 11px;
+            font-weight: 800;
+            padding: 9px 13px;
+        }
+
+        .mobile-toggle { display: none; }
+
+        .main-wrapper {
+            padding-top: 26px;
+            padding-bottom: 30px;
+        }
+
+        .content-shell { min-height: calc(100vh - 120px); }
+
+        .guest-nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+        }
+
+        @@media (max-width: 1450px) {
+            .layout-navbar { padding-left: 12px; padding-right: 12px; }
+            .nav-shell { gap: 10px; }
+            .brand-wrap { min-width: 265px; }
+            .brand-logo-box { width: 50px; height: 50px; flex-basis: 50px; }
+            .brand-title { font-size: 1.02rem; }
+            .main-menu { gap: 2px; }
+            .main-menu .nav-link, .classic-drop-btn { padding: 7px 9px !important; font-size: .84rem; gap: 6px; }
+            .user-name, .user-role { max-width: 105px; }
+        }
+
+        @@media (max-width: 1180px) {
+            .brand-wrap { min-width: 220px; }
+            .brand-subtitle { display: none; }
+            .main-menu .nav-link, .classic-drop-btn { padding: 7px 7px !important; font-size: .8rem; }
+            .user-info { display: none; }
+        }
+
+        @@media (max-width: 991.98px) {
+            .layout-navbar { min-height: auto; }
+            .nav-shell { flex-wrap: wrap; gap: 10px; }
+            .brand-wrap { min-width: 0; flex: 1 1 auto; }
+            .mobile-toggle { display: inline-flex; order: 2; }
+            .user-panel { order: 3; margin-left: auto; }
+            .main-menu-wrap {
+                order: 4;
+                width: 100%;
+                flex: 0 0 100%;
+                display: none !important;
+            }
+            .main-menu-wrap.show { display: block !important; }
+            .main-menu {
+                width: 100%;
+                flex-direction: column !important;
+                align-items: stretch;
+                gap: 3px;
+                padding: 8px 0 4px;
+            }
+            .main-menu .nav-link,
+            .classic-drop-btn {
+                width: 100%;
+                justify-content: flex-start;
+                min-height: 44px;
+                padding: 8px 11px !important;
+                font-size: .92rem;
+            }
+            .classic-dropdown {
+                width: 100% !important;
+                display: block !important;
+            }
+            .classic-dropdown-menu,
+            .classic-dropdown-menu.show {
+                position: static !important;
+                width: calc(100% - 24px) !important;
+                max-width: none !important;
+                margin: 4px 0 4px 24px !important;
+                box-shadow: none !important;
+            }
+        }
+
+        @@media (max-width: 600px) {
+            .brand-title { white-space: normal; font-size: .95rem; }
+            .user-panel .btn-salir span { display: none; }
+            .user-avatar { width: 38px; height: 38px; flex-basis: 38px; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar navbar-dark layout-navbar">
+        <div class="container-fluid px-0">
+            @if (autenticado)
+            {
+                <div class="nav-shell">
+                    <a class="brand-wrap" asp-controller="Dashboard" asp-action="Index">
+                        <div class="brand-logo-box">
+                            <img src="~/images/logo.png" alt="Grafitext" class="brand-logo" />
+                        </div>
+                        <div>
+                            <div class="brand-title">Control de Almuerzos</div>
+                            <div class="brand-subtitle">Grafitext</div>
+                        </div>
+                    </a>
+
+                    <button class="navbar-toggler mobile-toggle" type="button" id="btnMenuMovil" aria-expanded="false" aria-label="Mostrar menú">
+                        <span class="navbar-toggler-icon"></span>
+                    </button>
+
+                    <div class="main-menu-wrap" id="menuPrincipal">
+                        <ul class="navbar-nav main-menu">
+                            <li class="nav-item">
+                                <a class="nav-link @(controllerActual == "Dashboard" ? "active" : "")" asp-controller="Dashboard" asp-action="Index">
+                                    <i class="fa-solid fa-chart-line"></i><span>Dashboard</span>
+                                </a>
+                            </li>
+
+                            <li class="nav-item classic-dropdown">
+                                <button type="button" class="classic-drop-btn @(enRegistros ? "active" : "")" data-classic-menu="menuRegistros" aria-expanded="false">
+                                    <i class="fa-solid fa-clipboard-list"></i><span>Registros</span><i class="fa-solid fa-chevron-down classic-caret"></i>
+                                </button>
+                                <ul class="classic-dropdown-menu" id="menuRegistros">
+                                    <li>
+                                        <a asp-controller="RegistrosAlmuerzo" asp-action="Index">
+                                            <i class="fa-solid fa-list-check"></i>Consulta de registros
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a asp-controller="RegistrosAlmuerzo" asp-action="Create">
+                                            <i class="fa-solid fa-pen-to-square"></i>Registro manual
+                                        </a>
+                                    </li>
+                                </ul>
+                            </li>
+
+                            <li class="nav-item">
+                                <a class="nav-link @(controllerActual == "AnaliticaIa" ? "active" : "")" asp-controller="AnaliticaIa" asp-action="Index">
+                                    <i class="fa-solid fa-brain"></i><span>IA</span>
+                                </a>
+                            </li>
+
+                            <li class="nav-item">
+                                <a class="nav-link @(controllerActual == "Reportes" ? "active" : "")" asp-controller="Reportes" asp-action="Index">
+                                    <i class="fa-solid fa-file-lines"></i><span>Reportes</span>
+                                </a>
+                            </li>
+
+                            <li class="nav-item classic-dropdown">
+                                <button type="button" class="classic-drop-btn @(enAdministracion ? "active" : "")" data-classic-menu="menuAdministracion" aria-expanded="false">
+                                    <i class="fa-solid fa-screwdriver-wrench"></i><span>Administración</span><i class="fa-solid fa-chevron-down classic-caret"></i>
+                                </button>
+                                <ul class="classic-dropdown-menu" id="menuAdministracion">
+                                    <li><a asp-controller="Areas" asp-action="Index"><i class="fa-solid fa-building"></i>Áreas</a></li>
+                                    <li><a asp-controller="Empleados" asp-action="Index"><i class="fa-solid fa-users"></i>Empleados</a></li>
+                                    <li class="classic-divider"></li>
+                                    <li><a asp-controller="Configuracion" asp-action="Index"><i class="fa-solid fa-gear"></i>Configuración y feriados</a></li>
+                                    <li><a asp-controller="Usuarios" asp-action="Index"><i class="fa-solid fa-user-shield"></i>Usuarios</a></li>
+                                </ul>
+                            </li>
+
+                            <li class="nav-item">
+                                <a class="nav-link @(controllerActual == "Tablet" ? "active" : "")" asp-controller="Tablet" asp-action="Index" target="_blank">
+                                    <i class="fa-solid fa-tablet-screen-button"></i><span>Tablet</span>
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div class="user-panel">
+                        <div class="user-avatar">@inicial</div>
+                        <div class="user-info">
+                            <div class="user-name">@usuarioNombre</div>
+                            <div class="user-role">@(string.IsNullOrWhiteSpace(usuarioRol) ? "Usuario autenticado" : usuarioRol)</div>
+                        </div>
+                        <a asp-controller="Account" asp-action="Logout" class="btn btn-light btn-sm btn-salir">
+                            <i class="fa-solid fa-right-from-bracket"></i> <span>Salir</span>
+                        </a>
+                    </div>
+                </div>
+            }
+            else
+            {
+                <div class="guest-nav">
+                    <div class="brand-wrap">
+                        <div class="brand-logo-box"><img src="~/images/logo.png" alt="Grafitext" class="brand-logo" /></div>
+                        <div><div class="brand-title">Control de Almuerzos</div><div class="brand-subtitle">Grafitext</div></div>
+                    </div>
+                    <a asp-controller="Account" asp-action="Login" class="btn btn-warning fw-bold rounded-3">Ir al Login</a>
+                </div>
+            }
+        </div>
+    </nav>
+
+    <main class="container-fluid main-wrapper">
+        <div class="content-shell">
+            @RenderBody()
+        </div>
+    </main>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        (function () {
+            const dropdownButtons = document.querySelectorAll('[data-classic-menu]');
+
+            function closeAll(exceptId) {
+                document.querySelectorAll('.classic-dropdown-menu.show').forEach(function (menu) {
+                    if (menu.id !== exceptId) {
+                        menu.classList.remove('show');
+                    }
+                });
+                dropdownButtons.forEach(function (btn) {
+                    if (btn.getAttribute('data-classic-menu') !== exceptId) {
+                        btn.setAttribute('aria-expanded', 'false');
+                    }
+                });
+            }
+
+            dropdownButtons.forEach(function (btn) {
+                btn.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+
+                    const id = btn.getAttribute('data-classic-menu');
+                    const menu = document.getElementById(id);
+                    if (!menu) return;
+
+                    const willOpen = !menu.classList.contains('show');
+                    closeAll(id);
+                    menu.classList.toggle('show', willOpen);
+                    btn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+                });
+            });
+
+            document.addEventListener('click', function (e) {
+                if (!e.target.closest('.classic-dropdown')) {
+                    closeAll(null);
+                }
+            });
+
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape') {
+                    closeAll(null);
+                }
+            });
+
+            const btnMenuMovil = document.getElementById('btnMenuMovil');
+            const menuPrincipal = document.getElementById('menuPrincipal');
+            if (btnMenuMovil && menuPrincipal) {
+                btnMenuMovil.addEventListener('click', function () {
+                    const open = menuPrincipal.classList.toggle('show');
+                    btnMenuMovil.setAttribute('aria-expanded', open ? 'true' : 'false');
+                });
+            }
+        })();
+    </script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
